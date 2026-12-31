@@ -1,169 +1,417 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Arabic Class JOD to INR Converter</title>
+  <title>JD Rupee</title>
+  <meta name="application-name" content="JD Rupee">
+  <meta name="apple-mobile-web-app-title" content="JD Rupee">
+  <meta name="theme-color" content="#2b2a6b">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; margin: 20px; background: #f9f9f9; }
-    h2 { color: #2c3e50; }
-    table { margin: 20px auto; border-collapse: collapse; width: 90%; max-width: 720px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
-    th { background: #3498db; color: white; }
-    tr:nth-child(even) { background: #f2f2f2; }
-	tr.total-row { font-weight: bold; background-color: #27ae60; color: #ffffff; }
-    tr.total-row td { padding: 12px; font-size:1.1em; }
-    input[type=number], select { padding: 6px; text-align: center; }
-    button { margin: 10px; padding: 10px 20px; background: #3498db; color: white; border: none; cursor: pointer; border-radius: 5px; }
-    button:hover { background: #2980b9; }
-    #rateInfo, #lastUpdated, #calcDate { margin-top: 15px; font-weight: bold; }
-    .monthSelect, .monthTo { font-family: inherit; font-size: 1em; margin: 0 5px; }
+    :root {
+      --bg: #f1f1f8; --card: #ffffff; --ink: #1c1b3a; --muted: #5c5b78;
+      --line: #dedeeb; --field: #8d8ca8; --accent: #3a3896; --accent-dark: #2b2a6b;
+      --tint: #ebebf8; --danger: #a8322a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px 16px 96px; background: var(--bg); color: var(--ink);
+      font: 400 16px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.6rem; font-weight: 600; line-height: 1.25; margin: 0; }
+    h2 { font-size: 1.2rem; font-weight: 600; margin: 40px 0 12px; }
+    .tagline { margin: 2px 0 0; }
+    #calcDate { color: var(--muted); margin: 0 0 24px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+    .settings { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; padding: 20px; }
+    .settings label { grid-column: span 2; font-size: .875rem; font-weight: 500; color: var(--muted); }
+    .settings .half { grid-column: span 3; }
+    input, select, button { font: inherit; color: inherit; }
+    input, select {
+      width: 100%; height: 44px; padding: 0 12px; background: #fff;
+      border: 1px solid var(--field); border-radius: 8px;
+    }
+    .settings input, .settings select { display: block; margin-top: 4px; font-size: 1rem; font-weight: 400; color: var(--ink); }
+    :focus-visible { outline: 3px solid #ffb547; outline-offset: 1px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: .875rem; font-weight: 500; color: var(--muted); }
+    th, td { padding: 8px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; padding-left: 20px; }
+    .people td:last-child, .people th:last-child { padding-right: 12px; width: 52px; }
+    .people td:first-child { width: 36%; }
+    .people td:first-child input { border-color: transparent; margin-left: -12px; width: calc(100% + 12px); font-weight: 500; }
+    .people td:first-child input:hover, .people td:first-child input:focus { border-color: var(--field); }
+    .classes { width: 76px; text-align: right; }
+    .people tfoot td { background: var(--tint); font-weight: 600; padding-top: 14px; padding-bottom: 14px; }
+    .people tfoot .grand { font-size: 1.2rem; color: var(--accent-dark); }
+    .empty { text-align: left !important; color: var(--muted); white-space: normal; padding: 20px !important; }
+
+    button { cursor: pointer; border-radius: 8px; min-height: 44px; padding: 0 16px; border: 1px solid transparent; background: none; font-weight: 500; }
+    .primary { background: var(--accent); color: #fff; padding: 0 28px; }
+    .primary:hover { background: var(--accent-dark); }
+    .primary:disabled { opacity: .65; cursor: wait; }
+    .secondary { border-color: var(--field); }
+    .secondary:hover { background: var(--tint); }
+    .remove { width: 36px; min-height: 36px; padding: 0; font-size: 1.25rem; line-height: 1; color: var(--muted); }
+    .remove:hover, .delete:hover { color: var(--danger); background: #faeceb; }
+    .delete { color: var(--danger); margin: 0 -16px; }
+    .actions { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--line); }
+    #status { margin: 0; padding: 0 20px 16px; color: var(--muted); }
+    #status:empty { display: none; }
+    #status.error { color: var(--danger); }
+
+    details { border-top: 1px solid var(--line); }
+    details:first-child { border-top: 0; }
+    summary { display: flex; align-items: center; gap: 12px; padding: 14px 20px; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); flex: none; }
+    details[open] > summary::before { transform: rotate(45deg); }
+    summary .period { flex: 1; font-weight: 500; }
+    summary .amount { font-weight: 600; white-space: nowrap; }
+    .history td:last-child, .history th:last-child { padding-right: 20px; }
+    .history tfoot td { font-weight: 600; }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+
+    #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); padding: 4px 8px 4px 20px; background: var(--ink); color: #fff; border-radius: 10px; }
+    #toast[hidden] { display: none; }
+    #toast button { color: #ffcf8a; }
+
+    @media (max-width: 520px) {
+      body { padding: 20px 10px 96px; }
+      h1 { font-size: 1.35rem; }
+      .settings { padding: 16px; gap: 12px; }
+      .settings label { grid-column: span 3; }
+      .settings .year { grid-column: span 6; }
+      th, td { padding: 8px 4px; font-size: .875rem; }
+      th { white-space: normal; font-size: .8125rem; vertical-align: bottom; }
+      .history td:first-child { white-space: normal; overflow-wrap: anywhere; }
+      th:first-child, td:first-child { padding-left: 16px; }
+      .people td:first-child { width: auto; }
+      .people td:first-child input { padding-right: 0; }
+      .people td:last-child, .people th:last-child { padding-right: 4px; width: 40px; }
+      .people tfoot .grand { font-size: 1rem; }
+      .classes { width: 50px; padding: 0 6px; appearance: textfield; -moz-appearance: textfield; }
+      .classes::-webkit-inner-spin-button { display: none; }
+      .actions, summary { padding-left: 16px; padding-right: 16px; }
+      #status { padding-left: 16px; padding-right: 16px; }
+      .history td:last-child, .history th:last-child { padding-right: 16px; }
+      .meta { padding-left: 16px; padding-right: 16px; }
+    }
   </style>
 </head>
 <body>
-  <h2>
-    Arabic Class JOD to INR Converter  
-    <select id="startMonth" class="monthSelect">
-      <option>January</option><option>February</option><option>March</option><option>April</option>
-      <option>May</option><option>June</option><option>July</option><option>August</option>
-      <option>September</option><option>October</option><option>November</option><option>December</option>
-    </select>
-    <span class="monthTo">to</span>
-    <select id="endMonth" class="monthSelect">
-      <option>January</option><option>February</option><option>March</option><option>April</option>
-      <option>May</option><option>June</option><option>July</option><option>August</option>
-      <option>September</option><option>October</option><option>November</option><option>December</option>
-    </select>
-    <input type="number" id="yearBox" value="2026" style="width:80px;">
-  </h2>
-
+<main>
+  <h1>JD Rupee</h1>
+  <p class="tagline">Arabic class fees, JOD to INR</p>
   <p id="calcDate"></p>
 
-  <p>
-    Per Class Rate (default 7):  
-    <input type="number" id="multiplier" step="0.1" oninput="updateHeaderAndSave()">
-  </p>
+  <form id="form" class="card" novalidate>
+    <fieldset id="fields">
+      <div class="settings">
+        <label>From <select id="startMonth"></select></label>
+        <label>To <select id="endMonth"></select></label>
+        <label class="year">Year (of the From month) <input type="number" id="yearBox" min="2000" max="2100" step="1"></label>
+        <label class="half">JOD per class <input type="number" id="multiplier" min="0" step="any" inputmode="decimal"></label>
+        <label class="half">Manual INR rate (optional) <input type="number" id="manualRate" min="0" step="any" inputmode="decimal" placeholder="Uses live rate"></label>
+      </div>
 
-  <p>
-    Manual override (optional):  
-    <input type="number" id="manualRate" placeholder="Enter INR per JOD" step="0.01">
-  </p>
+      <table class="people">
+        <thead><tr><th>Person</th><th>Classes</th><th id="jodHeader">JOD</th><th>INR</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td>Total</td><td id="totalInput"></td><td id="totalJOD"></td><td id="totalINR" class="grand"></td><td></td></tr></tfoot>
+      </table>
 
-  <table>
-    <tr>
-      <th>Person</th><th>Number of Classes</th><th id="jodHeader">JOD (×7)</th><th>INR</th>
-    </tr>
-    <tr><td>Hafsa</td><td><input type="number" id="p1"></td><td id="jod1">-</td><td id="inr1">-</td></tr>
-    <tr><td>Hidaya</td><td><input type="number" id="p2"></td><td id="jod2">-</td><td id="inr2">-</td></tr>
-    <tr><td>Yusra</td><td><input type="number" id="p3"></td><td id="jod3">-</td><td id="inr3">-</td></tr>
-    <tr><td>Zeba</td><td><input type="number" id="p4"></td><td id="jod4">-</td><td id="inr4">-</td></tr>
-    <tr class="total-row"><td>Total</td><td id="totalInput">0</td><td id="totalJOD">0 JOD</td><td id="totalINR">₹0</td></tr>
-  </table>
+      <div class="actions">
+        <button type="button" id="addPerson" class="secondary">Add person</button>
+        <button type="submit" id="convertBtn" class="primary">Convert</button>
+      </div>
+    </fieldset>
+    <p id="status" role="status"></p>
+  </form>
 
-  <button onclick="convert()">Convert</button>
-  <p id="rateInfo"></p>
-  <p id="lastUpdated"></p>
+  <h2>History</h2>
+  <div id="history" class="card history"></div>
+</main>
+<div id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="undo">Undo</button></div>
 
-  <script>
-    let liveRate = null;
+<script>
+  // CurrencyAPI key
+  const API_KEY = "cur_live_qxKc3wI3sMpKrwiaB0JxmT5yGbQttl93oLcSDPF3";
 
-    // Show calculation date on page load
-    window.onload = function() {
-      const now = new Date();
-      const day = String(now.getDate()).padStart(2, '0');
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const year = now.getFullYear();
-      const formattedDate = `${day}-${month}-${year}`;
-      document.getElementById("calcDate").innerHTML =
-        "Calculation date: " + formattedDate;
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const DEFAULT_PEOPLE = ["Hafsa", "Hidaya", "Yusra", "Zeba"];
+  const DEFAULT_MULTIPLIER = 7;
+  const $ = id => document.getElementById(id);
 
-      // Load multiplier from localStorage if available
-      const savedMultiplier = localStorage.getItem("jodMultiplier");
-      if (savedMultiplier) {
-        document.getElementById("multiplier").value = savedMultiplier;
-      } else {
-        document.getElementById("multiplier").value = 7;
-      }
-      updateHeader(); // initialize header with multiplier
-    };
+  // ---------- Saved data (kept in this browser) ----------
+  let storageOK = true;
+  function load(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value === null ? fallback : value;
+    } catch (e) { return fallback; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); storageOK = true; }
+    catch (e) { storageOK = false; }
+  }
 
-    function updateHeaderAndSave() {
-      const multiplier = document.getElementById("multiplier").value || 7;
-      localStorage.setItem("jodMultiplier", multiplier); // save to browser
-      updateHeader();
+  const savedPeople = load("jodPeople", DEFAULT_PEOPLE);
+  let people = (Array.isArray(savedPeople) ? savedPeople : DEFAULT_PEOPLE).map(name => ({ name, classes: "" }));
+  const savedHistory = load("jodHistory", []);
+  let history = Array.isArray(savedHistory) ? savedHistory : [];
+  let rate = null; // INR per JOD; set by Convert, cleared when an input changes
+
+  const savePeople = () => save("jodPeople", people.map(p => p.name));
+  const saveHistory = () => save("jodHistory", history);
+
+  // ---------- Formatting ----------
+  const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+  const num = n => round2(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const inr = n => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const multiplier = () => $("multiplier").value === "" ? DEFAULT_MULTIPLIER : Number($("multiplier").value);
+
+  function el(tag, text, props) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return Object.assign(node, props || {});
+  }
+  function setStatus(text, isError) {
+    $("status").textContent = text;
+    $("status").className = isError ? "error" : "";
+  }
+
+  // ---------- Periods (months counted from year 0, so year changes work) ----------
+  const absStart = p => p.year * 12 + p.start;
+  const absEnd = p => p.year * 12 + p.end + (p.end < p.start ? 12 : 0);
+  const samePeriod = (a, b) => a.year === b.year && a.start === b.start && a.end === b.end;
+  const getPeriod = () => ({ start: +$("startMonth").value, end: +$("endMonth").value, year: +$("yearBox").value });
+
+  function periodLabel(p) {
+    if (p.start === p.end) return `${MONTHS[p.start]} ${p.year}`;
+    if (p.end < p.start) return `${MONTHS[p.start]} ${p.year} to ${MONTHS[p.end]} ${p.year + 1}`;
+    return `${MONTHS[p.start]} to ${MONTHS[p.end]} ${p.year}`;
+  }
+  function setPeriod(from, to) {
+    $("startMonth").value = from % 12;
+    $("endMonth").value = to % 12;
+    $("yearBox").value = Math.floor(from / 12);
+  }
+  // The next period starts at the month the latest saved one ended on.
+  function suggestPeriod() {
+    if (!history.length) {
+      const now = new Date(), current = now.getFullYear() * 12 + now.getMonth();
+      return setPeriod(current - 1, current);
     }
+    const last = history.reduce((a, b) => absEnd(b) > absEnd(a) ? b : a);
+    const span = absEnd(last) - absStart(last);
+    const from = span === 0 ? absEnd(last) + 1 : absEnd(last);
+    setPeriod(from, from + span);
+  }
 
-    function updateHeader() {
-      const multiplier = document.getElementById("multiplier").value || 7;
-      document.getElementById("jodHeader").innerHTML = "JOD (×" + multiplier + ")";
+  // ---------- Calculation ----------
+  function calculate() {
+    const m = multiplier();
+    const lines = people.map(p => {
+      const classes = Number(p.classes) || 0;
+      const jod = round2(classes * m);
+      return { name: p.name.trim(), classes, jod, inr: rate === null ? null : round2(jod * rate) };
+    });
+    const sum = key => round2(lines.reduce((t, l) => t + (l[key] || 0), 0));
+    return { lines, classes: sum("classes"), jod: sum("jod"), inr: rate === null ? null : sum("inr") };
+  }
+  function updateNumbers() {
+    const r = calculate();
+    $("jodHeader").textContent = `JOD (×${num(multiplier())})`;
+    r.lines.forEach((l, i) => {
+      $("jod" + i).textContent = l.classes ? num(l.jod) : "–";
+      $("inr" + i).textContent = l.inr === null ? "–" : inr(l.inr);
+    });
+    $("totalInput").textContent = num(r.classes);
+    $("totalJOD").textContent = num(r.jod);
+    $("totalINR").textContent = r.inr === null ? "–" : inr(r.inr);
+  }
+  function inputsChanged() {
+    rate = null;
+    const p = getPeriod();
+    setStatus(history.some(h => samePeriod(h, p))
+      ? `${periodLabel(p)} is already in your history. Converting will replace it.` : "");
+    updateNumbers();
+  }
+
+  // ---------- People ----------
+  function renderPeople() {
+    const body = $("rows");
+    body.replaceChildren();
+    if (!people.length) {
+      const tr = el("tr");
+      tr.append(el("td", "No one in the list. Use Add person to start.", { colSpan: 5, className: "empty" }));
+      body.append(tr);
     }
+    people.forEach((p, i) => {
+      const tr = el("tr");
+      const name = el("input", undefined, { id: "name" + i, value: p.name, placeholder: "Name", autocomplete: "off" });
+      name.setAttribute("aria-label", "Name of person " + (i + 1));
+      name.oninput = () => { p.name = name.value; savePeople(); inputsChanged(); };
 
-    function convert() {
-      const manualRate = document.getElementById("manualRate").value;
+      const classes = el("input", undefined, { id: "classes" + i, type: "number", min: 0, step: "any", inputMode: "decimal", value: p.classes, className: "classes" });
+      classes.setAttribute("aria-label", "Number of classes, person " + (i + 1));
+      classes.oninput = () => { p.classes = classes.value; inputsChanged(); };
 
-      if (manualRate) {
-        // Use manual override
-        liveRate = parseFloat(manualRate);
-        document.getElementById("rateInfo").innerHTML =
-          "Manual Rate: 1 JOD = ₹" + liveRate.toFixed(2);
-        doCalculation();
-      } else {
-        	// Fetch live rate only when Convert is pressed
-        	document.getElementById("rateInfo").innerHTML = "Fetching live rate...";
-        	// Put your API key here
-			const API_KEY = "cur_live_qxKc3wI3sMpKrwiaB0JxmT5yGbQttl93oLcSDPF3";
+      const remove = el("button", "×", { type: "button", className: "remove", title: "Remove" });
+      remove.setAttribute("aria-label", "Remove " + (p.name || "person"));
+      remove.onclick = () => {
+        people.splice(i, 1);
+        savePeople(); renderPeople(); inputsChanged();
+        showUndo(`${p.name || "Person"} removed`, () => {
+          people.splice(i, 0, p);
+          savePeople(); renderPeople(); inputsChanged();
+        });
+      };
 
-			// Fetch live JOD → INR rate using CurrencyAPI
-			fetch(`https://api.currencyapi.com/v3/latest?apikey=${API_KEY}&base_currency=JOD&currencies=INR`)
-  			.then(response => response.json())
-  			.then(data => {
-    		// CurrencyAPI returns rates inside data.data
-    		liveRate = data.data.INR.value;
-
-    		document.getElementById("rateInfo").innerHTML =
-      		"Live Rate: 1 JOD = ₹" + liveRate.toFixed(2);
-
-    		const updatedTime = new Date();
-    		document.getElementById("lastUpdated").innerHTML =
-      		"Last updated: " + updatedTime.toLocaleString();
-
-    		doCalculation();
-  	})
-  .catch(err => {
-    document.getElementById("rateInfo").innerHTML =
-      ":warning: Live rate unavailable. Please enter manual rate.";
-  });
-      }
-    }
-
-    function doCalculation() {
-      const multiplier = parseFloat(document.getElementById("multiplier").value) || 7;
-
-      let values = [
-        Number(document.getElementById("p1").value),
-        Number(document.getElementById("p2").value),
-        Number(document.getElementById("p3").value),
-        Number(document.getElementById("p4").value)
-      ];
-
-      let totalInput = 0, totalJOD = 0, totalINR = 0;
-
-      values.forEach((val, i) => {
-        let jod = val * multiplier;
-        let inr = jod * liveRate;
-        totalInput += val;
-        totalJOD += jod;
-        totalINR += inr;
-        document.getElementById("jod" + (i+1)).innerHTML = jod + " JOD";
-        document.getElementById("inr" + (i+1)).innerHTML = "₹" + inr.toFixed(2);
+      [name, classes, null, null, remove].forEach((child, c) => {
+        const td = el("td", child ? undefined : "–");
+        if (child) td.append(child);
+        if (c === 2) td.id = "jod" + i;
+        if (c === 3) td.id = "inr" + i;
+        tr.append(td);
       });
+      body.append(tr);
+    });
+    updateNumbers();
+  }
 
-      document.getElementById("totalInput").innerHTML = totalInput;
-      document.getElementById("totalJOD").innerHTML = totalJOD + " JOD";
-      document.getElementById("totalINR").innerHTML = "₹" + totalINR.toFixed(2);
-
-      updateHeader(); // keep header in sync
+  // ---------- History ----------
+  function row(cells, tag) {
+    const tr = el("tr");
+    cells.forEach(c => tr.append(el(tag || "td", c)));
+    return tr;
+  }
+  function renderHistory(openEntry) {
+    const box = $("history");
+    box.replaceChildren();
+    if (!history.length) {
+      box.append(el("div", "Nothing saved yet. Each time you press Convert, that period is saved here.", { className: "empty" }));
+      return;
     }
-  </script>
+    [...history].sort((a, b) => absEnd(b) - absEnd(a) || absStart(b) - absStart(a)).forEach(h => {
+      const d = el("details", undefined, { open: h === openEntry });
+      const s = el("summary");
+      s.append(el("span", periodLabel(h), { className: "period" }), el("span", inr(h.totals.inr), { className: "amount" }));
+
+      const table = el("table"), head = el("thead"), body = el("tbody"), foot = el("tfoot");
+      head.append(row(["Person", "Classes", `JOD (×${num(h.multiplier)})`, "INR"], "th"));
+      h.lines.forEach(l => body.append(row([l.name, num(l.classes), num(l.jod), inr(l.inr)])));
+      foot.append(row(["Total", num(h.totals.classes), num(h.totals.jod), inr(h.totals.inr)]));
+      table.append(head, body, foot);
+
+      const meta = el("div", undefined, { className: "meta" });
+      const date = new Date(h.savedAt).toLocaleDateString("en-GB").replace(/\//g, "-");
+      const del = el("button", "Delete", { type: "button", className: "delete" });
+      del.setAttribute("aria-label", "Delete " + periodLabel(h));
+      del.onclick = () => {
+        history = history.filter(x => x !== h);
+        saveHistory(); renderHistory();
+        showUndo(`${periodLabel(h)} deleted`, () => {
+          history = history.filter(x => !samePeriod(x, h)).concat(h);
+          saveHistory(); renderHistory(h);
+        });
+      };
+      meta.append(el("span", `1 JOD = ₹${h.rate.toFixed(2)} (${h.manual ? "manual" : "live"} rate), calculated ${date}`), del);
+      d.append(s, table, meta);
+      box.append(d);
+    });
+  }
+
+  // ---------- Undo message ----------
+  let toastTimer;
+  function showUndo(text, undo) {
+    clearTimeout(toastTimer);
+    $("toastText").textContent = text;
+    $("undo").onclick = () => { $("toast").hidden = true; undo(); };
+    $("toast").hidden = false;
+    toastTimer = setTimeout(() => { $("toast").hidden = true; }, 8000);
+  }
+
+  // ---------- Convert ----------
+  function fail(message, id) {
+    setStatus(message, true);
+    if (id) $(id).focus();
+  }
+  async function fetchLiveRate() {
+    const options = AbortSignal.timeout ? { signal: AbortSignal.timeout(15000) } : {};
+    const response = await fetch(`https://api.currencyapi.com/v3/latest?apikey=${API_KEY}&base_currency=JOD&currencies=INR`, options);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const value = Number((await response.json()).data.INR.value);
+    if (!(value > 0)) throw new Error("Bad rate");
+    return value;
+  }
+  async function convert() {
+    const period = getPeriod();
+    if (!Number.isInteger(period.year) || period.year < 2000 || period.year > 2100) return fail("Enter a year between 2000 and 2100.", "yearBox");
+    if (!$("multiplier").validity.valid || !(multiplier() > 0)) return fail("JOD per class must be more than 0.", "multiplier");
+    const manualText = $("manualRate").value;
+    if (!$("manualRate").validity.valid || (manualText !== "" && !(Number(manualText) > 0))) return fail("The manual rate must be more than 0.", "manualRate");
+    if (!people.length) return fail("Add at least one person first.", "addPerson");
+    for (let i = 0; i < people.length; i++) {
+      if (!people[i].name.trim()) return fail("Enter a name, or remove the empty row.", "name" + i);
+      if (!$("classes" + i).validity.valid) return fail(`Check the number of classes for ${people[i].name}.`, "classes" + i);
+    }
+    if (!people.some(p => Number(p.classes) > 0)) return fail("Enter the number of classes for at least one person.", "classes0");
+
+    const manual = manualText !== "";
+    if (manual) {
+      rate = Number(manualText);
+    } else {
+      setStatus("Fetching live rate…");
+      $("fields").disabled = true;
+      try { rate = await fetchLiveRate(); }
+      catch (e) { rate = null; }
+      $("fields").disabled = false;
+      if (rate === null) {
+        updateNumbers();
+        return fail("The live rate is unavailable. Enter a manual INR rate and press Convert again.", "manualRate");
+      }
+    }
+
+    updateNumbers();
+    const { lines, ...totals } = calculate();
+    const entry = { ...period, multiplier: multiplier(), rate, manual, lines, totals, savedAt: new Date().toISOString() };
+    history = history.filter(h => !samePeriod(h, period)).concat(entry);
+    saveHistory();
+    renderHistory(entry);
+    const rateText = `${manual ? "Manual" : "Live"} rate: 1 JOD = ₹${rate.toFixed(2)}.`;
+    if (storageOK) setStatus(`${rateText} ${periodLabel(period)} saved to history.`);
+    else setStatus(`${rateText} This browser is blocking storage, so history will be lost when you close the page.`, true);
+  }
+
+  // ---------- Start ----------
+  MONTHS.forEach((m, i) => { $("startMonth").add(new Option(m, i)); $("endMonth").add(new Option(m, i)); });
+  $("calcDate").textContent = "Calculation date: " + new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+  $("multiplier").value = load("jodMultiplier", DEFAULT_MULTIPLIER);
+  suggestPeriod();
+  renderPeople();
+  renderHistory();
+
+  ["startMonth", "endMonth", "yearBox", "manualRate"].forEach(id => $(id).addEventListener("input", inputsChanged));
+  $("multiplier").addEventListener("input", () => { save("jodMultiplier", multiplier()); inputsChanged(); });
+  $("addPerson").onclick = () => {
+    people.push({ name: "", classes: "" });
+    renderPeople(); inputsChanged();
+    $("name" + (people.length - 1)).focus();
+  };
+  $("form").onsubmit = e => { e.preventDefault(); convert(); };
+</script>
 </body>
 </html>
